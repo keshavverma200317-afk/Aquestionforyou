@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>love_protocol.exe</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+
+body{
+    background:black;
+    color:white;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    transition:0.5s;
+}
+
+/* MATRIX */
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:-2;
+}
+
+/* Container */
+.container{
+    position:relative;
+    z-index:20;
+    text-align:center;
+    width:90%;
+    max-width:600px;
+}
+
+/* Loading */
+.progress-bar{
+    width:100%;
+    background:#111;
+    border-radius:20px;
+    margin-top:20px;
+}
+.progress{
+    height:14px;
+    width:0%;
+    background:#ff69b4;
+    border-radius:20px;
+    transition:width 0.1s linear;
+}
+
+/* Popup */
+.popup{
+    background:#ffe6f2;
+    color:#222;
+    padding:40px;
+    border-radius:30px;
+    box-shadow:0 30px 60px rgba(0,0,0,0.3);
+    font-weight:900;
+}
+
+.popup h2{
+    font-size:26px;
+    margin-bottom:15px;
+}
+
+.popup p{
+    margin:10px 0;
+    font-size:17px;
+}
+
+.final-line{
+    margin-top:20px;
+    font-size:18px;
+    font-weight:900;
+}
+
+/* Buttons */
+button{
+    padding:14px 26px;
+    margin:12px;
+    border:none;
+    border-radius:30px;
+    font-weight:900;
+    cursor:pointer;
+    font-size:15px;
+    background:#ff69b4;
+    color:white;
+    transition:0.3s;
+    position:relative;
+}
+button:hover{transform:scale(1.1);}
+
+/* Floating */
+.float{
+    position:absolute;
+    pointer-events:none;
+    animation:floatUp 6s linear forwards;
+}
+@keyframes floatUp{
+    from{transform:translateY(110vh);}
+    to{transform:translateY(-130vh);}
+}
+
+/* WARNING */
+.warning-screen{
+    position:fixed;
+    top:0;left:0;
+    width:100vw;height:100vh;
+    background:black;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    font-size:42px;
+    font-weight:900;
+    z-index:9999;
+    animation:flashWarn 0.5s infinite alternate;
+}
+@keyframes flashWarn{from{opacity:0.4;}to{opacity:1;}}
+
+/* RGB FLASH */
+.rgb-flash{
+    position:fixed;
+    top:0;left:0;
+    width:100vw;height:100vh;
+    z-index:10000;
+    animation:rgbFlash 0.5s forwards;
+}
+@keyframes rgbFlash{
+    0%{background:red;}
+    33%{background:lime;}
+    66%{background:blue;}
+    100%{background:black;}
+}
+
+/* XP */
+.xp-popup{
+    background:#ece9d8;
+    border:2px solid #003399;
+    width:420px;
+    box-shadow:4px 4px 12px rgba(0,0,0,0.8);
+    color:black;
+}
+.xp-header{
+    background:linear-gradient(to right,#003399,#3366cc);
+    color:white;
+    padding:6px 10px;
+    font-weight:bold;
+}
+.xp-body{
+    padding:20px;
+    font-weight:900;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+<div class="container" id="content"></div>
+
+<script>
+const content=document.getElementById("content");
+
+let floatInterval=null;
+let celebrationInterval=null;
+let runCount=0;
+
+/* ------------ MATRIX ------------ */
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+canvas.height=window.innerHeight;
+canvas.width=window.innerWidth;
+
+let letters="10101010101010";
+let fontSize=16;
+let columns=canvas.width/fontSize;
+let drops=[];
+for(let i=0;i<columns;i++) drops[i]=1;
+
+function draw(){
+ctx.fillStyle="rgba(0,0,0,0.05)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle="#0f0";
+ctx.font=fontSize+"px monospace";
+for(let i=0;i<drops.length;i++){
+let text=letters[Math.floor(Math.random()*letters.length)];
+ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+if(drops[i]*fontSize>canvas.height&&Math.random()>0.975)drops[i]=0;
+drops[i]++;
+}}
+let matrixInterval=setInterval(draw,33);
+
+/* ------------ LOADING ------------ */
+content.innerHTML=`
+<p>⚙️ booting system…</p>
+<p>👀 Looking for eye rolls…</p>
+<p>🔍 scanning for one (1) certified chotuubaby…</p>
+<div class="progress-bar"><div class="progress" id="bar"></div></div>
+<p id="status"></p>
+`;
+
+let bar=document.getElementById("bar");
+let status=document.getElementById("status");
+let progress=0;
+
+let messages=[
+{p:10,t:"💞 Checking vibe compatibility"},
+{p:34,t:"😤 Calculating patience levels"},
+{p:67,t:"💓 Analyzing emotional softness"},
+{p:89,t:"😈 Confirming bhondu energy"},
+{p:100,t:"🚀 Let`s Go!"}
+];
+
+let index=0;
+let load=setInterval(()=>{
+progress++;
+bar.style.width=progress+"%";
+
+if(index<messages.length && progress===messages[index].p){
+status.innerHTML=messages[index].t;
+index++;
+}
+
+if(progress>=100){
+clearInterval(load);
+clearInterval(matrixInterval);
+canvas.style.display="none";
+setTimeout(showQuestion,500);
+}
+},70);
+
+/* ------------ FLOAT CONTROL ------------ */
+function clearFloating(){
+if(floatInterval) clearInterval(floatInterval);
+if(celebrationInterval) clearInterval(celebrationInterval);
+}
+
+function startFloating(emojis, speed, amount){
+clearFloating();
+floatInterval=setInterval(()=>{
+for(let i=0;i<amount;i++){
+let el=document.createElement("div");
+el.className="float";
+el.style.left=Math.random()*100+"vw";
+el.style.fontSize=(28+Math.random()*25)+"px";
+el.innerHTML=emojis[Math.floor(Math.random()*emojis.length)];
+document.body.appendChild(el);
+setTimeout(()=>el.remove(),6000);
+}
+},speed);
+}
+
+/* ------------ QUESTION ------------ */
+function showQuestion(){
+document.body.style.background="#ffd6eb";
+content.innerHTML=`
+<div class="popup">
+<h2>💌 Will you be my Valentine? 💌</h2>
+<button onclick="yes()">🌷 Yes, obviously</button>
+<button id="noBtn">🫣 Umm… no?</button>
+</div>
+`;
+
+runCount=0;
+let noBtn=document.getElementById("noBtn");
+
+noBtn.addEventListener("mouseover",moveButton);
+noBtn.addEventListener("touchstart",moveButton);
+
+noBtn.addEventListener("click",function(e){
+if(runCount<6){
+e.preventDefault();
+}
+});
+
+startFloating(["🧸","💘","❤️"],250,6);
+}
+
+/* ------------ RUNAWAY ------------ */
+function moveButton(e){
+if(runCount>=6)return;
+
+let btn=e.target;
+btn.style.position="fixed";
+btn.style.transition="all 0.3s ease";
+btn.style.left=Math.random()*(window.innerWidth-150)+"px";
+btn.style.top=Math.random()*(window.innerHeight-60)+"px";
+
+runCount++;
+
+if(runCount===6){
+btn.onclick=noFirst;
+}
+}
+
+/* ------------ WARNING ------------ */
+function noFirst(){
+clearFloating();
+document.body.style.background="black";
+content.innerHTML="";
+
+let warn=document.createElement("div");
+warn.className="warning-screen";
+warn.innerHTML="☠️<div>⚠️ WARNING ⚠️</div>";
+document.body.appendChild(warn);
+
+setTimeout(()=>{
+warn.remove();
+rgbFlash();
+},2000);
+}
+
+function rgbFlash(){
+let flash=document.createElement("div");
+flash.className="rgb-flash";
+document.body.appendChild(flash);
+setTimeout(()=>{
+flash.remove();
+showError();
+},500);
+}
+
+/* ------------ ERROR ------------ */
+function showError(){
+content.innerHTML=`
+<div class="xp-popup">
+<div class="xp-header">Error</div>
+<div class="xp-body">
+<p>🚨 ERROR 404</p>
+<p>🛑 This response conflicts with GOD\`s PLAN.</p>
+<p>📖 Please review your decison</p>
+<button onclick="showQuestion()">💗 Let’s Fix This</button>
+<button onclick="unsure()">🙄 I’m still unsure</button>
+</div>
+</div>`;
+}
+
+/* ------------ UNSURE ------------ */
+function unsure(){
+document.body.style.background="#ffd6eb";
+content.innerHTML=`
+<div class="popup">
+<h2>Chal Chal yes daba chup chap</h2>
+<button onclick="yes()">💘 Okayyy fine</button>
+<button onclick="stubborn()">🤏 Thoda aur sochne do</button>
+</div>
+`;
+startFloating(["🧸","💘","❤️"],250,6);
+}
+
+/* ------------ RECHECKING ------------ */
+function stubborn(){
+content.innerHTML=`
+<div class="popup">
+<h2>⏳ Rechecking patience levels</h2>
+<p>⚠️ Stubbornness detected.</p>
+<p>🔄 Overriding authority...</p>
+<button onclick="yes()">💗 YES</button>
+</div>`;
+startFloating(["😤","💥","🤬","😵‍💫","💣"],200,7);
+}
+
+/* ------------ YES ------------ */
+function yes(){
+clearFloating();
+document.body.style.background="linear-gradient(135deg,#ff9ecf,#ffc2e6)";
+content.innerHTML=`
+<div class="popup">
+<h2>🎉 YAAYYYYAYAYAYYA!!!!!💞 🎉</h2>
+<p>💖 ILOVEYOUUUSOOMUCHH</p>
+<p>🥳 HAPPPYYYY 1 YEARRRR TOOOOO</p>
+<p>💘 HAPPYY VALENTINESSS MYYY LOVEEE</p>
+<p class="final-line">🌹 Be my valentine for all the valentines to come.</p>
+</div>
+`;
+
+celebrationInterval=setInterval(()=>{
+for(let i=0;i<10;i++){
+let el=document.createElement("div");
+el.className="float";
+el.style.left=Math.random()*100+"vw";
+el.style.fontSize=(30+Math.random()*30)+"px";
+el.innerHTML=["❤️","💘","🌏","🦋","💍","🥰","🧸"][Math.floor(Math.random()*7)];
+document.body.appendChild(el);
+setTimeout(()=>el.remove(),6000);
+}
+},150);
+}
+</script>
+
+</body>
+</html>
+
+
+
